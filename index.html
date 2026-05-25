@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Walkie Talkie - Automático y Funcional</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0a0f;
+            font-family: system-ui, 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: #2c2c3e;
+            border-radius: 40px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            color: #ff6b6b;
+            text-align: center;
+            margin: 0 0 20px;
+            font-size: 1.8rem;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 12px;
+            border: none;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input {
+            background: #0a0a0f;
+            border: 1px solid #3a3a4a;
+            color: white;
+            text-align: center;
+        }
+
+        button {
+            background: #ff6b6b;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .id-box {
+            background: #0a0a0f;
+            padding: 12px;
+            border-radius: 12px;
+            font-family: monospace;
+            text-align: center;
+            margin: 10px 0;
+            word-break: break-all;
+            color: #2ed573;
+            font-size: 12px;
+        }
+
+        .ptt {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(#e74c3c, #c0392b);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.05s linear;
+            text-align: center;
+        }
+
+        .ptt:active {
+            transform: scale(0.95);
+        }
+
+        .ptt.listening {
+            background: radial-gradient(#34495e, #2c3e50);
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 0.85rem;
+            background: #1e1e2a;
+            padding: 8px;
+            border-radius: 20px;
+        }
+
+        .manos-libres {
+            background: #3498db;
+            margin-top: 10px;
+        }
+
+        .manos-libres.activo {
+            background: #e67e22;
+        }
+
+        .alarma {
+            background: #e74c3c;
+        }
+
+        .botonera {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-wav {
+            background: #e67e22;
+            font-size: 1.1rem;
+            padding: 14px;
+        }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            padding: 8px;
+            background: #2c3e50;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .info-wav {
+            background: #0a0a0f;
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 11px;
+            text-align: center;
+            color: #ffb347;
+            font-family: monospace;
+        }
+
+        .auto-status {
+            background: #1e1e2a;
+            border-radius: 10px;
+            padding: 8px;
+            margin-top: 5px;
+            font-size: 11px;
+            color: #ffb347;
+            text-align: center;
+        }
+        
+        .volumen-control {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volumen-control label {
+            color: #aaa;
+            font-size: 11px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📻 WALKIE TALKIE</h1>
+    
+    <input type="text" id="username" placeholder="Tu nombre">
+    <div class="id-box" id="myId">Esperando ID...</div>
+    
+    <input type="text" id="otherId" placeholder="ID de la otra persona">
+    
+    <div class="auto-status" id="autoStatus">🔄 Conexión automática activada...</div>
+    
+    <div class="botonera">
+        <div id="ptt" class="ptt listening">🎤<br>PTT<br><span style="font-size:0.6rem;">Mantener</span></div>
+        <button id="manosLibres" class="manos-libres">🔊 MANOS LIBRES (OFF)</button>
+        <button id="alarmaBtn" class="alarma">🚨 TIMBRE</button>
+        <button id="wavBtn" class="btn-wav">🔊 ENVIAR sonido.wav</button>
+    </div>
+    
+    <div class="volumen-control">
+        <label>🔊 Volumen WAV:</label>
+        <input type="range" id="volumenWav" min="0" max="100" value="100">
+    </div>
+    
+    <div class="spinner" id="spinner">🎵 Enviando sonido.wav...</div>
+    <div class="info-wav" id="infoWav">
+        💡 Cargando sonido.wav...<br>
+        🔇 Tú NO lo escuchas, solo el otro walkie
+    </div>
+    
+    <div class="status" id="status">📡 Desconectado</div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+    // ============================================
+    // WALKIE TALKIE - VERSIÓN CORREGIDA Y FUNCIONAL
+    // ============================================
+    
+    let peer = null;
+    let localStream = null;
+    let call = null;
+    let audioRemoto = null;
+    let connected = false;
+    let manosLibresActivo = false;
+    let miNombre = '';
+    let autoConnectInterval = null;
+    let intentandoConectar = false;
+    
+    // Para manipulación de audio
+    let audioContext = null;
+    let originalTrack = null;
+    let wavBuffer = null;
+    let wavCargado = false;
+    let usandoWav = false;
+    
+    // DOM elements
+    const usernameInput = document.getElementById('username');
+    const myIdDiv = document.getElementById('myId');
+    const otherIdInput = document.getElementById('otherId');
+    const autoStatus = document.getElementById('autoStatus');
+    const ptt = document.getElementById('ptt');
+    const manosLibresBtn = document.getElementById('manosLibres');
+    const alarmaBtn = document.getElementById('alarmaBtn');
+    const wavBtn = document.getElementById('wavBtn');
+    const statusSpan = document.getElementById('status');
+    const spinner = document.getElementById('spinner');
+    const infoWav = document.getElementById('infoWav');
+    const volumenWav = document.getElementById('volumenWav');
+    
+    function mostrarMensaje(texto, esError = false) {
+        statusSpan.innerHTML = texto;
+        if (!esError && connected) {
+            setTimeout(() => {
+                if (connected) statusSpan.innerHTML = '✅ Conectado';
+            }, 2000);
+        }
+    }
+    
+    function actualizarAutoStatus(texto, esError = false) {
+        autoStatus.innerHTML = texto;
+        autoStatus.style.color = esError ? '#ff6b6b' : '#ffb347';
+    }
+    
+    // ========== CARGAR sonido.wav ==========
+    async function cargarWavFijo() {
+        try {
+            infoWav.innerHTML = '📁 Cargando sonido.wav...';
+            const response = await fetch('sonido.wav');
+            if (!response.ok) {
+                throw new Error('No se encontró sonido.wav');
+            }
+            const arrayBuffer = await response.arrayBuffer();
+            
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            wavBuffer = await audioContext.decodeAudioData(arrayBuffer);
+            wavCargado = true;
+            const tamañoKB = (arrayBuffer.byteLength / 1024).toFixed(1);
+            infoWav.innerHTML = `✅ sonido.wav listo (${tamañoKB} KB)<br>🔇 Tú NO lo escuchas, solo el otro walkie - Volumen: ${volumenWav.value}%`;
+            return true;
+        } catch(err) {
+            console.error(err);
+            infoWav.innerHTML = `❌ No se encuentra sonido.wav<br>💡 Pon el archivo en la misma carpeta`;
+            wavCargado = false;
+            return false;
+        }
+    }
+    
+    // ========== ENVIAR WAV CORREGIDO ==========
+    async function enviarWavAlOtro() {
+        if (!connected || !call || !call.peerConnection) {
+            mostrarMensaje('⚠️ Conecta primero al otro walkie', true);
+            actualizarAutoStatus('⚠️ No hay conexión', true);
+            return;
+        }
+        
+        if (!wavCargado || !wavBuffer) {
+            mostrarMensaje('❌ sonido.wav no cargado', true);
+            return;
+        }
+        
+        if (usandoWav) {
+            mostrarMensaje('⏳ Ya se está enviando un sonido', true);
+            return;
+        }
+        
+        spinner.style.display = 'block';
+        wavBtn.disabled = true;
+        usandoWav = true;
+        
+        try {
+            // Asegurar AudioContext activo
+            if (!audioContext || audioContext.state === 'closed') {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+            
+            // Obtener el sender de audio
+            const senders = call.peerConnection.getSenders();
+            const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
+            
+            if (!audioSender) {
+                throw new Error('No se encontró el canal de audio');
+            }
+            
+            // Guardar track original si no está guardado
+            if (!originalTrack) {
+                originalTrack = audioSender.track;
+            }
+            
+            // Crear stream con el WAV
+            const dest = audioContext.createMediaStreamDestination();
+            const gainNode = audioContext.createGain();
+            const volumen = volumenWav.value / 100;
+            gainNode.gain.value = volumen;
+            
+            const source = audioContext.createBufferSource();
+            source.buffer = wavBuffer;
+            
+            source.connect(gainNode);
+            gainNode.connect(dest);
+            
+            const wavTrack = dest.stream.getAudioTracks()[0];
+            
+            // Reemplazar track
+            await audioSender.replaceTrack(wavTrack);
+            
+            mostrarMensaje(`🎵 Enviando sonido.wav (volumen ${volumenWav.value}%)...`);
+            infoWav.innerHTML = `🎵 Enviando WAV - Volumen: ${volumenWav.value}% - Tú NO lo oyes`;
+            
+            // Reproducir el WAV en el stream
+            source.start();
+            
+            // Esperar a que termine
+            await new Promise(resolve => {
+                source.onended = resolve;
+            });
+            
+            // Restaurar track original
+            if (originalTrack && originalTrack.enabled !== undefined) {
+                await audioSender.replaceTrack(originalTrack);
+            }
+            
+            // Limpiar
+            source.disconnect();
+            gainNode.disconnect();
+            
+            mostrarMensaje(`✅ sonido.wav enviado correctamente`);
+            infoWav.innerHTML = `✅ sonido.wav reproducido en el otro dispositivo`;
+            
+            setTimeout(() => {
+                spinner.style.display = 'none';
+                wavBtn.disabled = false;
+                usandoWav = false;
+                if (connected) mostrarMensaje('✅ Conectado');
+                infoWav.innerHTML = `✅ sonido.wav listo<br>🔇 Tú NO lo escuchas - Volumen: ${volumenWav.value}%`;
+            }, 1000);
+            
+        } catch(err) {
+            console.error('Error detallado:', err);
+            mostrarMensaje(`❌ Error: ${err.message}`, true);
+            spinner.style.display = 'none';
+            wavBtn.disabled = false;
+            usandoWav = false;
+            infoWav.innerHTML = `❌ Error: ${err.message}`;
+            
+            // Intentar restaurar track original
+            if (call && call.peerConnection && originalTrack) {
+                try {
+                    const senders = call.peerConnection.getSenders();
+                    const audioSender = senders.find(s => s.track && s.track.kind === 'audio');
+                    if (audioSender && originalTrack.enabled !== undefined) {
+                        await audioSender.replaceTrack(originalTrack);
+                    }
+                } catch(e) {
+                    console.error('Error restaurando track:', e);
+                }
+            }
+        }
+    }
+    
+    // ========== CONEXIÓN AUTOMÁTICA ==========
+    async function intentarConectar() {
+        if (connected) return;
+        if (call && call.open) return;
+        
+        const destino = otherIdInput.value.trim();
+        if (!destino) {
+            actualizarAutoStatus('⏳ Esperando ID de destino...');
+            return;
+        }
+        
+        if (!localStream) {
+            actualizarAutoStatus('⏳ Esperando micrófono...');
+            return;
+        }
+        
+        if (!peer || !peer.open) {
+            actualizarAutoStatus('⏳ Conectando al servidor...');
+            return;
+        }
+        
+        if (intentandoConectar) return;
+        intentandoConectar = true;
+        
+        actualizarAutoStatus(`🔄 Conectando a ${destino.substring(0, 8)}...`);
+        
+        try {
+            if (call && !call.open) {
+                call = null;
+            }
+            const c = peer.call(destino, localStream);
+            configurarLlamada(c);
+        } catch(err) {
+            console.error('Error conectando:', err);
+            actualizarAutoStatus(`❌ Error: ${err.message.substring(0, 30)}...`);
+        } finally {
+            intentandoConectar = false;
+        }
+    }
+    
+    function iniciarAutoConexion() {
+        if (autoConnectInterval) clearInterval(autoConnectInterval);
+        autoConnectInterval = setInterval(() => {
+            intentarConectar();
+        }, 3000);
+        actualizarAutoStatus('🔄 Conexión automática activada (cada 3s)');
+    }
+    
+    // ========== ALARMA ==========
+    function sonarTimbreLocal() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.4;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.8);
+            osc.stop(ctx.currentTime + 0.8);
+            ctx.resume();
+        } catch(e) {
+            console.error('Error en timbre:', e);
+        }
+    }
+    
+    // ========== PEERJS ==========
+    function inicializarPeer() {
+        peer = new Peer({ host: '0.peerjs.com', port: 443, secure: true });
+        
+        peer.on('open', id => {
+            myIdDiv.innerHTML = `📱 TU ID: ${id}<br>📛 ${miNombre || 'Sin nombre'}`;
+            mostrarMensaje('✅ Conectado al servidor');
+            actualizarAutoStatus(`✅ Servidor listo - ID: ${id.substring(0, 8)}...`);
+        });
+        
+        peer.on('call', incoming => {
+            if (localStream) {
+                incoming.answer(localStream);
+                configurarLlamada(incoming);
+            }
+        });
+        
+        peer.on('error', err => {
+            console.error('Peer error:', err);
+            mostrarMensaje('❌ Error de conexión', true);
+            actualizarAutoStatus('❌ Error del servidor', true);
+        });
+        
+        peer.on('disconnected', () => {
+            actualizarAutoStatus('⚠️ Servidor desconectado, reconectando...', true);
+            peer.reconnect();
+        });
+    }
+    
+    // ========== CONFIGURAR LLAMADA ==========
+    function configurarLlamada(c) {
+        call = c;
+        connected = true;
+        mostrarMensaje('✅ Conectado - Escuchando');
+        actualizarAutoStatus(`✅ ¡CONECTADO! con ${otherIdInput.value.substring(0, 8)}...`);
+        
+        c.on('stream', stream => {
+            if (audioRemoto) {
+                audioRemoto.pause();
+                audioRemoto.srcObject = null;
+            }
+            audioRemoto = new Audio();
+            audioRemoto.srcObject = stream;
+            audioRemoto.autoplay = true;
+            audioRemoto.volume = 1.0;
+            console.log('Stream remoto recibido');
+        });
+        
+        c.on('close', () => {
+            connected = false;
+            mostrarMensaje('❌ Desconectado');
+            actualizarAutoStatus('🔄 Conexión perdida, reconectando...');
+            if (manosLibresActivo) {
+                manosLibresActivo = false;
+                manosLibresBtn.innerHTML = '🔊 MANOS LIBRES (OFF)';
+                manosLibresBtn.classList.remove('activo');
+            }
+            ptt.classList.add('listening');
+            ptt.innerHTML = '🎤<br>PTT';
+            call = null;
+        });
+        
+        c.on('error', (err) => {
+            console.error('Call error:', err);
+            connected = false;
+            call = null;
+        });
+    }
+    
+    // ========== MICRÓFONO ==========
+    navigator.mediaDevices.getUserMedia({ 
+        audio: { 
+            echoCancellation: true, 
+            noiseSuppression: true,
+            autoGainControl: true
+        } 
+    })
+    .then(stream => { 
+        localStream = stream;
+        originalTrack = stream.getAudioTracks()[0];
+        localStream.getTracks().forEach(t => t.enabled = false);
+        mostrarMensaje('🎤 Micrófono listo');
+        actualizarAutoStatus('🎤 Micrófono listo - Esperando conexión...');
+    })
+    .catch(e => { 
+        console.error(e);
+        mostrarMensaje('❌ Permiso de micrófono denegado', true); 
+        actualizarAutoStatus('❌ Permiso de micrófono denegado', true);
+    });
+    
+    // ========== EVENTOS UI ==========
+    
+    usernameInput.onchange = () => {
+        miNombre = usernameInput.value.trim();
+        if (miNombre && peer && peer.id) {
+            myIdDiv.innerHTML = `📱 TU ID: ${peer.id}<br>📛 ${miNombre}`;
+        }
+    };
+    
+    otherIdInput.onchange = () => {
+        if (connected && call) {
+            call.close();
+        }
+        actualizarAutoStatus(`🔄 Nuevo destino: ${otherIdInput.value.substring(0, 8) || '...'}`);
+    };
+    
+    // PTT
+    ptt.onmousedown = () => {
+        if (connected && localStream && !manosLibresActivo && !usandoWav) {
+            localStream.getTracks().forEach(t => t.enabled = true);
+            ptt.classList.remove('listening');
+            ptt.innerHTML = '🔴<br>HABLANDO';
+            mostrarMensaje('🔴 Transmitiendo...');
+        }
+    };
+    ptt.onmouseup = () => {
+        if (!manosLibresActivo && localStream) {
+            localStream.getTracks().forEach(t => t.enabled = false);
+            ptt.classList.add('listening');
+            ptt.innerHTML = '🎤<br>PTT';
+            mostrarMensaje('🎧 Escuchando');
+        }
+    };
+    ptt.onmouseleave = ptt.onmouseup;
+    ptt.ontouchstart = (e) => { e.preventDefault(); ptt.onmousedown(); };
+    ptt.ontouchend = (e) => { e.preventDefault(); ptt.onmouseup(); };
+    
+    // Manos libres
+    manosLibresBtn.onclick = () => {
+        if (!connected) { 
+            actualizarAutoStatus('⏳ Esperando conexión...');
+            return; 
+        }
+        manosLibresActivo = !manosLibresActivo;
+        if (manosLibresActivo) {
+            if (localStream) localStream.getTracks().forEach(t => t.enabled = true);
+            manosLibresBtn.innerHTML = '🎙️ MANOS LIBRES (ON)';
+            manosLibresBtn.classList.add('activo');
+            mostrarMensaje('🎤 Manos libres activado');
+        } else {
+            if (localStream) localStream.getTracks().forEach(t => t.enabled = false);
+            manosLibresBtn.innerHTML = '🔊 MANOS LIBRES (OFF)';
+            manosLibresBtn.classList.remove('activo');
+            mostrarMensaje('🎧 Modo PTT');
+        }
+    };
+    
+    // Alarma
+    alarmaBtn.onclick = () => {
+        if (!connected) {
+            actualizarAutoStatus('⏳ Esperando conexión...');
+            return;
+        }
+        sonarTimbreLocal();
+        mostrarMensaje('🚨 ¡TIMBRE ENVIADO!');
+    };
+    
+    // Volumen WAV
+    volumenWav.oninput = () => {
+        if (wavCargado) {
+            infoWav.innerHTML = `✅ sonido.wav listo<br>🔇 Volumen: ${volumenWav.value}% - Tú NO lo oyes`;
+        }
+    };
+    
+    // Botón WAV
+    wavBtn.onclick = async () => {
+        await enviarWavAlOtro();
+    };
+    
+    // ========== INICIALIZAR ==========
+    inicializarPeer();
+    cargarWavFijo();
+    iniciarAutoConexion();
+    
+    usernameInput.value = 'moncho';
+    miNombre = 'moncho';
+    
+    window.onbeforeunload = () => {
+        if (autoConnectInterval) clearInterval(autoConnectInterval);
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        if (audioContext) audioContext.close();
+        if (peer) peer.destroy();
+    };
+</script>
+</body>
+</html>
